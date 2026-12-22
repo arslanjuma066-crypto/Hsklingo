@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Dashboard</title>
+
+    <!-- Supabase JavaScript Library -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --secondary: #7c3aed;
+            --dark: #111827;
+            --gray: #64748b;
+            --light: #f1f5f9;
+            --white: #ffffff;
+            --danger: #dc2626;
+            --success: #059669;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        button,
+        input,
+        textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.88;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+            margin-bottom: 15px;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px #4f46e515;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 13px 20px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .primary {
+            background: linear-gradient(
+                135deg,
+                var(--primary),
+                var(--secondary)
+            );
+            color: white;
+        }
+
+        .full {
+            width: 100%;
+        }
+
+        .github {
+            background: #111827;
+            color: white;
+        }
+
+        .danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .edit {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .link {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Loading */
+
+        #loading {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* Login page */
+
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(
+                135deg,
+                #312e81,
+                #4f46e5,
+                #9333ea
+            );
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 35px;
+            border-radius: 22px;
+            box-shadow: 0 20px 60px #00000025;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(
+                135deg,
+                #4f46e5,
+                #9333ea
+            );
+            color: white;
+            border-radius: 18px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .forgot {
+            text-align: right;
+            margin-bottom: 18px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 22px 0;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        /* Dashboard */
+
+        .navbar {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 10px #00000008;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #userEmail {
+            color: var(--gray);
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .welcome {
+            background: linear-gradient(
+                135deg,
+                #4f46e5,
+                #7c3aed
+            );
+            padding: 30px;
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 10px;
+            font-size: 26px;
+            overflow-wrap: anywhere;
+        }
+
+        .welcome p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            padding: 22px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .stat-card p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            color: var(--primary);
+        }
+
+        .green {
+            color: var(--success) !important;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            background: white;
+            padding: 23px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            min-width: 0;
+        }
+
+        .panel h3 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .record {
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            background: #fafbff;
+        }
+
+        .record h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .record p {
+            font-size: 14px;
+            color: #475569;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .record small {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .actions button {
+            font-size: 13px;
+            padding: 9px 17px;
+        }
+
+        .empty {
+            padding: 40px 10px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        .empty span {
+            display: block;
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        #cancelBtn {
+            margin-top: 10px;
+        }
+
+        /* Notification */
+
+        #toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            z-index: 1000;
+            box-shadow: 0 5px 25px #00000020;
+            width: max-content;
+            max-width: 90%;
+            text-align: center;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 15px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* Mobile responsive */
+
+        @media (max-width: 800px) {
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h2 {
+                font-size: 23px;
+            }
+
+            .stat-card p {
+                font-size: 12px;
+            }
+
+            .navbar {
+                padding: 15px;
+                flex-wrap: wrap;
+            }
+
+            .brand {
+                font-size: 20px;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+
+            .welcome h2 {
+                font-size: 22px;
+            }
+
+            .auth-card {
+                padding: 25px;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .user-area {
+                flex-wrap: wrap;
+            }
+
+            #userEmail {
+                font-size: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Loading Screen -->
+
+    <div id="loading">
+        Loading application...
+    </div>
+
+    <!-- Authentication Page -->
+
+    <section id="authPage" class="auth-page" hidden>
+
+        <div class="auth-card">
+
+            <div class="logo">D</div>
+
+            <h1 id="authTitle">Welcome Back</h1>
+
+            <p class="subtitle" id="authSubtitle">
+                Sign in to access your dashboard
+            </p>
+
+            <form id="authForm">
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Email address"
+                    autocomplete="email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    minlength="8"
+                    required
+                >
+
+                <div class="forgot" id="forgotArea">
+
+                    <button
+                        type="button"
+                        class="link"
+                        id="forgotBtn">
+                        Forgot password?
+                    </button>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn primary full"
+                    id="authBtn">
+                    Login
+                </button>
+
+            </form>
+
+            <div id="socialArea">
+
+                <div class="divider">OR</div>
+
+                <button
+                    type="button"
+                    class="btn github full"
+                    id="githubBtn">
+                    Continue with GitHub
+                </button>
+
+            </div>
+
+            <div class="switch" id="switchArea">
+
+                <span id="switchText">
+                    Don't have an account?
+                </span>
+
+                <button
+                    type="button"
+                    class="link"
+                    id="switchBtn">
+                    Register
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Password Reset Page -->
+
+    <section id="resetPage" class="auth-page" hidden>
+
+        <div class="auth-card">
+
+            <div class="logo">D</div>
+
+            <h1>Reset Password</h1>
+
+            <p class="subtitle">
+                Enter your new password below.
+            </p>
+
+            <form id="resetForm">
+
+                <input
+                    type="password"
+                    id="newPassword"
+                    placeholder="New password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm new password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button
+                    class="btn primary full"
+                    id="resetBtn"
+                    type="submit">
+                    Update Password
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- Dashboard -->
+
+    <section id="dashboard" hidden>
+
+        <nav class="navbar">
+
+            <div class="brand">
+                ◈ My Dashboard
+            </div>
+
+            <div class="user-area">
+
+                <span id="userEmail"></span>
+
+                <button
+                    class="btn danger"
+                    id="logoutBtn">
+                    Logout
+                </button>
+
+            </div>
+
+        </nav>
+
+        <main class="container">
+
+            <div class="welcome">
+
+                <h2 id="welcomeText">
+                    Welcome!
+                </h2>
+
+                <p>
+                    Manage your personal records securely
+                    from one place.
+                </p>
+
+            </div>
+
+            <!-- Statistics -->
+
+            <div class="stats">
+
+                <div class="stat-card">
+
+                    <p>Total Records</p>
+
+                    <h2 id="totalCount">0</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Added Today</p>
+
+                    <h2 id="todayCount">0</h2>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <p>Account</p>
+
+                    <h2 class="green">Active</h2>
+
+                </div>
+
+            </div>
+
+            <div class="layout">
+
+                <!-- Add Records -->
+
+                <div class="panel" id="editorPanel">
+
+                    <h3 id="formTitle">
+                        Add New Record
+                    </h3>
+
+                    <form id="recordForm">
+
+                        <input
+                            type="text"
+                            id="recordTitle"
+                            placeholder="Enter title"
+                            maxlength="150"
+                            required
+                        >
+
+                        <textarea
+                            id="recordDescription"
+                            placeholder="Enter description"
+                            maxlength="5000"></textarea>
+
+                        <button
+                            id="saveBtn"
+                            class="btn primary full"
+                            type="submit">
+                            + Add Record
+                        </button>
+
+                        <button
+                            id="cancelBtn"
+                            class="btn secondary full"
+                            type="button"
+                            hidden>
+                            Cancel Edit
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- Display Records -->
+
+                <div class="panel">
+
+                    <h3>My Records</h3>
+
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search records..."
+                    >
+
+                    <div id="recordsList"></div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <footer>
+            My Dashboard • Powered by Supabase
+        </footer>
+
+    </section>
+
+    <!-- Notification -->
+
+    <div id="toast" role="status" hidden></div>
+
+    <script>
+
+        // ===================================
+        // SUPABASE CONFIGURATION
+        // REPLACE THESE TWO VALUES
+        // ===================================
+
+        const SUPABASE_URL = "YOUR_SUPABASE_URL";
+
+        const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+        // ===================================
+        // APPLICATION VARIABLES
+        // ===================================
+
+        const el = id => document.getElementById(id);
+
+        let db;
+
+        let currentUser = null;
+
+        let records = [];
+
+        let editingId = null;
+
+        let authMode = "login";
+
+        let toastTimer;
+
+        let recoveryMode = false;
+
+        let loadVersion = 0;
+
+        const redirectURL =
+            window.location.origin + window.location.pathname;
+
+        // ===================================
+        // NOTIFICATIONS
+        // ===================================
+
+        function notify(message, error = false) {
+
+            const toast = el("toast");
+
+            toast.textContent = message;
+
+            toast.style.background =
+                error ? "#dc2626" : "#059669";
+
+            toast.hidden = false;
+
+            clearTimeout(toastTimer);
+
+            toastTimer = setTimeout(() => {
+
+                toast.hidden = true;
+
+            }, 4000);
+
+        }
+
+        // ===================================
+        // PAGE MANAGEMENT
+        // ===================================
+
+        function showPage(pageId) {
+
+            [
+                "loading",
+                "authPage",
+                "resetPage",
+                "dashboard"
+            ].forEach(id => {
+
+                el(id).hidden = id !== pageId;
+
+            });
+
+        }
+
+        // ===================================
+        // AUTHENTICATION MODES
+        // ===================================
+
+        function setAuthMode(mode) {
+
+            authMode = mode;
+
+            el("password").value = "";
+
+            el("password").hidden = mode === "forgot";
+
+            el("password").disabled = mode === "forgot";
+
+            el("forgotArea").hidden = mode !== "login";
+
+            el("socialArea").hidden = mode === "forgot";
+
+            el("password").autocomplete =
+                mode === "login"
+                    ? "current-password"
+                    : "new-password";
+
+            if (mode === "login") {
+
+                el("authTitle").textContent =
+                    "Welcome Back";
+
+                el("authSubtitle").textContent =
+                    "Sign in to access your dashboard";
+
+                el("authBtn").textContent = "Login";
+
+                el("switchText").textContent =
+                    "Don't have an account?";
+
+                el("switchBtn").textContent =
+                    "Register";
+
+            }
+
+            if (mode === "register") {
+
+                el("authTitle").textContent =
+                    "Create Account";
+
+                el("authSubtitle").textContent =
+                    "Use a password with at least 8 characters";
+
+                el("authBtn").textContent =
+                    "Register";
+
+                el("switchText").textContent =
+                    "Already have an account?";
+
+                el("switchBtn").textContent =
+                    "Login";
+
+            }
+
+            if (mode === "forgot") {
+
+                el("authTitle").textContent =
+                    "Forgot Password";
+                    el("authSubtitle").textContent =
+                    "Enter your email to receive a reset link";
+
+                el("authBtn").textContent =
+                    "Send Reset Link";
+
+                el("switchText").textContent =
+                    "Remember your password?";
+
+                el("switchBtn").textContent =
+                    "Back to Login";
+
+            }
+
+        }
+
+        el("switchBtn").addEventListener("click", () => {
+
+            setAuthMode(
+                authMode === "login"
+                    ? "register"
+                    : "login"
+            );
+
+        });
+
+        el("forgotBtn").addEventListener("click", () => {
+
+            setAuthMode("forgot");
+
+        });
+
+        // ===================================
+        // LOGIN / REGISTER / FORGOT PASSWORD
+        // ===================================
+
+        el("authForm").addEventListener(
+            "submit",
+            async event => {
+
+                event.preventDefault();
+
+                const email =
+                    el("email").value.trim();
+
+                const password =
+                    el("password").value;
+
+                const button = el("authBtn");
+
+                button.disabled = true;
+
+                try {
+
+                    if (authMode === "register") {
+
+                        const { data, error } =
+                            await db.auth.signUp({
+
+                                email,
+                                password,
+
+                                options: {
+
+                                    emailRedirectTo:
+                                        redirectURL
+
+                                }
+
+                            });
+
+                        if (error) throw error;
+
+                        if (data.session) {
+
+                            notify(
+                                "Account created successfully!"
+                            );
+
+                        } else {
+
+                            notify(
+                                "Check your email to confirm your account."
+                            );
+
+                            setAuthMode("login");
+
+                        }
+
+                    } else if (authMode === "forgot") {
+
+                        const { error } =
+                            await db.auth.resetPasswordForEmail(
+                                email,
+                                {
+                                    redirectTo: redirectURL
+                                }
+                            );
+
+                        if (error) throw error;
+
+                        notify(
+                            "If an account exists, a reset link has been sent."
+                        );
+
+                        setAuthMode("login");
+
+                    } else {
+
+                        const { error } =
+                            await db.auth.signInWithPassword({
+
+                                email,
+                                password
+
+                            });
+
+                        if (error) throw error;
+
+                        el("password").value = "";
+
+                        notify("Login successful!");
+
+                    }
+
+                } catch (error) {
+
+                    notify(error.message, true);
+
+                } finally {
+
+                    button.disabled = false;
+
+                }
+
+            }
+        );
+
+        // ===================================
+        // GITHUB LOGIN
+        // ===================================
+
+        el("githubBtn").addEventListener(
+            "click",
+            async () => {
+
+                try {
+
+                    const { error } =
+                        await db.auth.signInWithOAuth({
+
+                            provider: "github",
+
+                            options: {
+
+                                redirectTo: redirectURL
+
+                            }
+
+                        });
+
+                    if (error) throw error;
+
+                } catch (error) {
+
+                    notify(error.message, true);
+
+                }
+
+            }
+        );
+
+        // ===================================
+        // RESET PASSWORD
+        // ===================================
+
+        el("resetForm").addEventListener(
+            "submit",
+            async event => {
+
+                event.preventDefault();
+
+                const password =
+                    el("newPassword").value;
+
+                const confirm =
+                    el("confirmPassword").value;
+
+                if (password !== confirm) {
+
+                    notify(
+                        "Passwords do not match.",
+                        true
+                    );
+
+                    return;
+
+                }
+
+                el("resetBtn").disabled = true;
+
+                try {
+
+                    const { error } =
+                        await db.auth.updateUser({
+
+                            password
+
+                        });
+
+                    if (error) throw error;
+
+                    recoveryMode = false;
+
+                    el("resetForm").reset();
+
+                    notify(
+                        "Password updated successfully!"
+                    );
+
+                    await openDashboard();
+
+                } catch (error) {
+
+                    notify(error.message, true);
+
+                } finally {
+
+                    el("resetBtn").disabled = false;
+
+                }
+
+            }
+        );
+
+        // ===================================
+        // LOGOUT
+        // ===================================
+
+        el("logoutBtn").addEventListener(
+            "click",
+            async () => {
+
+                try {
+
+                    const { error } =
+                        await db.auth.signOut({
+
+                            scope: "local"
+
+                        });
+
+                    if (error) throw error;
+
+                    notify("Logged out successfully.");
+
+                } catch (error) {
+
+                    notify(error.message, true);
+
+                }
+
+            }
+        );
+
+        // ===================================
+        // OPEN DASHBOARD
+        // ===================================
+
+        async function openDashboard() {
+
+            if (!currentUser || recoveryMode) return;
+
+            showPage("dashboard");
+
+            const email = currentUser.email || "";
+
+            const name =
+                currentUser.user_metadata?.full_name ||
+                currentUser.user_metadata?.user_name ||
+                email.split("@")[0] ||
+                "User";
+
+            el("userEmail").textContent = email;
+
+            el("welcomeText").textContent =
+                "Welcome, " + name + "!";
+
+            await loadRecords();
+
+        }
+                // ===================================
+        // LOAD RECORDS FROM SUPABASE
+        // ===================================
+
+        async function loadRecords() {
+
+            if (!currentUser) return;
+
+            const userId = currentUser.id;
+
+            const version = ++loadVersion;
+
+            el("recordsList").textContent =
+                "Loading records...";
+
+            try {
+
+                const allRecords = [];
+
+                const pageSize = 500;
+
+                let start = 0;
+
+                while (true) {
+
+                    const { data, error } = await db
+
+                        .from("records")
+
+                        .select("*")
+
+                        .eq("user_id", userId)
+
+                        .order("created_at", {
+                            ascending: false
+                        })
+
+                        .order("id", {
+                            ascending: false
+                        })
+
+                        .range(
+                            start,
+                            start + pageSize - 1
+                        );
+
+                    if (error) throw error;
+
+                    if (
+                        version !== loadVersion ||
+                        currentUser?.id !== userId
+                    ) return;
+
+                    allRecords.push(...data);
+
+                    if (data.length < pageSize) break;
+
+                    start += pageSize;
+
+                }
+
+                records = allRecords;
+
+                updateStatistics();
+
+                displayRecords();
+
+            } catch (error) {
+
+                if (version !== loadVersion) return;
+
+                el("recordsList").textContent =
+                    "Unable to load records.";
+
+                notify(error.message, true);
+
+            }
+
+        }
+
+        // ===================================
+        // STATISTICS
+        // ===================================
+
+        function updateStatistics() {
+
+            el("totalCount").textContent =
+                records.length;
+
+            const today = new Date().toDateString();
+
+            const todayRecords = records.filter(record => {
+
+                return new Date(
+                    record.created_at
+                ).toDateString() === today;
+
+            });
+
+            el("todayCount").textContent =
+                todayRecords.length;
+                        // ===================================
+        // DISPLAY RECORDS
+        // ===================================
+
+        function displayRecords() {
+
+            const container = el("recordsList");
+
+            const search =
+                el("searchInput").value
+                    .trim()
+                    .toLowerCase();
+
+            container.replaceChildren();
+
+            const filtered = records.filter(record => {
+
+                return (
+
+                    record.title
+                        .toLowerCase()
+                        .includes(search)
+
+                    ||
+
+                    record.description
+                        .toLowerCase()
+                        .includes(search)
+
+                );
+
+            });
+
+            if (filtered.length === 0) {
+
+                const empty =
+                    document.createElement("div");
+
+                empty.className = "empty";
+
+                const icon =
+                    document.createElement("span");
+
+                icon.textContent = "📁";
+
+                const message =
+                    document.createElement("p");
+
+                message.textContent = search
+
+                    ? "No matching records found."
+
+                    : "No records yet. Add your first record.";
+
+                empty.append(icon, message);
+
+                container.appendChild(empty);
+
+                return;
+
+            }
+
+            filtered.forEach(record => {
+
+                const card =
+                    document.createElement("div");
+
+                card.className = "record";
+
+                const title =
+                    document.createElement("h4");
+
+                title.textContent = record.title;
+
+                const description =
+                    document.createElement("p");
+
+                description.textContent =
+                    record.description;
+
+                const date =
+                    document.createElement("small");
+
+                date.textContent =
+
+                    "Created: " +
+
+                    new Date(
+                        record.created_at
+                    ).toLocaleString();
+
+                const actions =
+                    document.createElement("div");
+
+                actions.className = "actions";
+                const editButton =
+                    document.createElement("button");
+
+                editButton.className = "btn edit";
+
+                editButton.textContent = "Edit";
+
+                editButton.addEventListener(
+                    "click",
+                    () => editRecord(record.id)
+                );
+
+                const deleteButton =
+                    document.createElement("button");
+
+                deleteButton.className = "btn danger";
+
+                deleteButton.textContent = "Delete";
+
+                deleteButton.addEventListener(
+                    "click",
+                    () => deleteRecord(record.id)
+                );
+
+                actions.append(
+                    editButton,
+                    deleteButton
+                );
+
+                card.append(
+                    title,
+                    description,
+                    date,
+                    actions
+                );
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+        // ===================================
+        // ADD AND UPDATE RECORD
+        // ===================================
+
+        el("recordForm").addEventListener(
+            "submit",
+            async event => {
+
+                event.preventDefault();
+
+                if (!currentUser) return;
+
+                const title =
+                    el("recordTitle").value.trim();
+
+                const description =
+                    el("recordDescription").value.trim();
+
+                if (!title) {
+
+                    notify(
+                        "Please enter a title.",
+                        true
+                    );
+
+                    return;
+
+                }
+
+                const saveButton = el("saveBtn");
+
+                const userId = currentUser.id;
+
+                const recordId = editingId;
+
+                saveButton.disabled = true;
+
+                saveButton.textContent = "Saving...";
+
+                try {
+
+                    if (recordId) {
+
+                        const { error } = await db
+
+                            .from("records")
+
+                            .update({
+
+                                title,
+                                description
+
+                            })
+
+                            .eq("id", recordId)
+                            
+                            .eq("user_id", userId)
+
+                            .select("id")
+
+                            .single();
+
+                        if (error) throw error;
+
+                        notify(
+                            "Record updated successfully!"
+                        );
+
+                    } else {
+
+                        const { error } = await db
+
+                            .from("records")
+
+                            .insert({
+
+                                title,
+                                description
+
+                            });
+
+                        if (error) throw error;
+
+                        notify(
+                            "Record added successfully!"
+                        );
+
+                    }
+
+                    if (currentUser?.id !== userId) return;
+
+                    clearForm();
+
+                    el("searchInput").value = "";
+
+                    await loadRecords();
+
+                } catch (error) {
+
+                    notify(error.message, true);
+
+                } finally {
+
+                    saveButton.disabled = false;
+
+                    saveButton.textContent = editingId
+
+                        ? "Update Record"
+
+                        : "+ Add Record";
+
+                }
+
+            }
+        );
+
+        // ===================================
+        // EDIT RECORD
+        // ===================================
+
+        function editRecord(id) {
+
+            const record = records.find(
+                item => item.id === id
+            );
+
+            if (!record) return;
+
+            editingId = id;
+
+            el("recordTitle").value =
+                record.title;
+
+            el("recordDescription").value =
+                record.description;
+
+            el("formTitle").textContent =
+                "Edit Record";
+
+            el("saveBtn").textContent =
+                "Update Record";
+
+            el("cancelBtn").hidden = false;
+
+            el("editorPanel").scrollIntoView({
+
+                behavior: "smooth",
+                block: "start"
+
+            });
+
+            el("recordTitle").focus();
+
+        }
+
+        // ===================================
+        // DELETE RECORD
+        // ===================================
+
+        async function deleteRecord(id) {
+
+            if (!currentUser) return;
+
+            const confirmed = window.confirm(
+                "Are you sure you want to delete this record?"
+            );
+
+            if (!confirmed) return;
+
+            const userId = currentUser.id;
+
+            try {
+
+                const { error } = await db
+
+                    .from("records")
+
+                    .delete()
+
+                    .eq("id", id)
+                                        .eq("user_id", userId)
+
+                    .select("id")
+
+                    .single();
+
+                if (error) throw error;
+
+                if (currentUser?.id !== userId) return;
+
+                if (editingId === id) {
+
+                    clearForm();
+
+                }
+
+                notify("Record deleted successfully!");
+
+                await loadRecords();
+
+            } catch (error) {
+
+                notify(error.message, true);
+
+            }
+
+        }
+
+        // ===================================
+        // CLEAR FORM
+        // ===================================
+
+        function clearForm() {
+
+            editingId = null;
+
+            el("recordForm").reset();
+                        el("formTitle").textContent =
+                "Add New Record";
+
+            el("saveBtn").textContent =
+                "+ Add Record";
+
+            el("cancelBtn").hidden = true;
+
+        }
+
+        el("cancelBtn").addEventListener(
+            "click",
+            clearForm
+        );
+
+        // ===================================
+        // SEARCH RECORDS
+        // ===================================
+
+        el("searchInput").addEventListener(
+            "input",
+            displayRecords
+        );
+
+        // ===================================
+        // CLEAR USER DATA
+        // ===================================
+
+        function clearUserData() {
+
+            loadVersion++;
+
+            records = [];
+
+            clearForm();
+
+            el("recordsList").replaceChildren();
+
+            el("searchInput").value = "";
+            el("userEmail").textContent = "";
+
+            el("welcomeText").textContent = "Welcome!";
+
+            el("authForm").reset();
+
+            el("resetForm").reset();
+
+            updateStatistics();
+
+        }
+
+        // ===================================
+        // INITIALIZE APPLICATION
+        // ===================================
+
+        function initializeApp() {
+
+            if (
+
+                SUPABASE_URL === "YOUR_SUPABASE_URL"
+
+                ||
+
+                SUPABASE_KEY ===
+                    "YOUR_SUPABASE_PUBLISHABLE_KEY"
+
+            ) {
+
+                el("loading").textContent =
+                    "Please configure your Supabase URL and publishable key.";
+
+                return;
+
+            }
+
+            if (!window.supabase) {
+            el("loading").textContent =
+                    "Unable to load Supabase. Check your internet connection.";
+
+                return;
+
+            }
+
+            try {
+
+                db = window.supabase.createClient(
+
+                    SUPABASE_URL,
+
+                    SUPABASE_KEY
+
+                );
+
+                db.auth.onAuthStateChange(
+                    (event, session) => {
+
+                        const previousUserId =
+                            currentUser?.id;
+
+                        currentUser =
+                            session?.user || null;
+
+                        if (!currentUser) {
+
+                            recoveryMode = false;
+
+                            clearUserData();
+
+                            setAuthMode("login");
+
+                            showPage("authPage");
+                            return;
+
+                        }
+
+                        if (
+                            previousUserId &&
+                            previousUserId !== currentUser.id
+                        ) {
+
+                            recoveryMode = false;
+
+                            clearUserData();
+
+                        }
+
+                        if (event === "PASSWORD_RECOVERY") {
+
+                            recoveryMode = true;
+
+                            showPage("resetPage");
+
+                            return;
+                                                    }
+
+                        if (recoveryMode) return;
+
+                        if (
+
+                            event === "INITIAL_SESSION" ||
+
+                            event === "SIGNED_IN" ||
+
+                            previousUserId !== currentUser.id
+
+                        ) {
+
+                            setTimeout(() => {
+
+                                if (
+                                    currentUser &&
+                                    !recoveryMode
+                                ) {
+
+                                    openDashboard();
+
+                                }
+
+                            }, 0);
+
+                        }
+
+                    }
+                );
+
+            } catch (error) {
+
+                el("loading").textContent =
+                    "Configuration error: " + error.message;
+
+            }
+
+        }
+
+        initializeApp();
+
+    </script>
+
+</body>
+</html>                            
